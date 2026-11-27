@@ -28,7 +28,13 @@ public class CeilingProjectile : MonoBehaviour
     {
         stallDuration = Random.Range(stallDurationMin, stallDurationMax);
         dangerZoneInstance = Instantiate(dangerZonePrefab, new Vector3(transform.position.x, 3.5f, -2.1f), Quaternion.identity);
-        yield return new WaitForSeconds(stallDuration);
+        if(PlayerPrefs.GetInt("HardModeEnabled") == 1)
+        {
+            yield return new WaitForSeconds(1.0f);
+        } else
+        {
+            yield return new WaitForSeconds(stallDuration);
+        }
         Destroy(dangerZoneInstance);
         col.enabled = true;
         rb.velocity = new Vector2(0, -fallSpeed);

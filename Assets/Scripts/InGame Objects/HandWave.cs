@@ -44,7 +44,13 @@ public class HandWave : MonoBehaviour
         }
         col.enabled = true;
         rb.velocity = Vector2.zero;
-        yield return new WaitForSeconds(waitTime);
+        if(PlayerPrefs.GetInt("HardModeEnabled") == 1)
+        {
+            yield return new WaitForSeconds(0.5f);
+        } else
+        {
+            yield return new WaitForSeconds(waitTime);
+        }
         col.enabled = false;
         Retract();
         //After retracting below pivot point, destroy object
