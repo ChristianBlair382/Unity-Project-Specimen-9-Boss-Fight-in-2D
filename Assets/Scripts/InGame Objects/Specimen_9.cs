@@ -129,6 +129,12 @@ public class Specimen_9 : MonoBehaviour
             yield return StartCoroutine(PerformAttack(6));
             if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
+            yield return new WaitForSeconds(3.0f);
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            yield return StartCoroutine(PerformAttack(7));
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
         } else {
             // Perform a random number of ceiling drop attacks
             for(int i = 0; i < Random.Range(1, 4); i++)
@@ -229,6 +235,9 @@ public class Specimen_9 : MonoBehaviour
             case 6:
                 yield return StartCoroutine(PulsingHandWaveAttack());
                 break;
+            case 7:
+                yield return StartCoroutine(BodyPillarTrapAttack());
+                break;
         }
     }
     // Normal Attack Types
@@ -306,6 +315,7 @@ public class Specimen_9 : MonoBehaviour
             yield return new WaitForSeconds(0.25f);
         }
     }
+
     // HARD Mode Attack Types
 
     private IEnumerator SweepingCeilingDropAttack()
@@ -331,30 +341,72 @@ public class Specimen_9 : MonoBehaviour
     }
     private IEnumerator PulsingHandWaveAttack()
     {
-        int spawnX = -11;
+        int handSpawnX = -11;
         //Sweep Left
         for( int i = 1; i <= 12; i++)
         {
-            Instantiate(handWavePrefab, new Vector3(spawnX, -3.2f, -1f), Quaternion.identity);
-            spawnX += 2;
+            Instantiate(handWavePrefab, new Vector3(handSpawnX, -3.2f, -1f), Quaternion.identity);
+            handSpawnX += 2;
             yield return new WaitForSeconds(0.25f);
         }
         //Sweep Right
         for( int i = 1; i <= 12; i++)
         {
-            Instantiate(handWavePrefab, new Vector3(spawnX, -3.2f, -1f), Quaternion.identity);
-            spawnX -= 2;
+            Instantiate(handWavePrefab, new Vector3(handSpawnX, -3.2f, -1f), Quaternion.identity);
+            handSpawnX -= 2;
             yield return new WaitForSeconds(0.25f);
         }
         yield return new WaitForSeconds(1.5f);
         //Pulse Sweep
         for( int i = 1; i <= 12; i++)
         {
-            Instantiate(handWavePrefab, new Vector3(spawnX, -3.2f, -1f), Quaternion.identity);
-            Instantiate(handWavePrefab, new Vector3(spawnX * -1, -3.2f, -1f), Quaternion.identity);
-            spawnX += 2;
+            Instantiate(handWavePrefab, new Vector3(handSpawnX, -3.2f, -1f), Quaternion.identity);
+            Instantiate(handWavePrefab, new Vector3(handSpawnX * -1, -3.2f, -1f), Quaternion.identity);
+            handSpawnX += 2;
             yield return new WaitForSeconds(0.25f);
         }
+    }
+    private IEnumerator BodyPillarTrapAttack()
+    {
+        int pillarSpawnX = -11;
+        for( int i = 1; i <= 4; i++) // Traps player in area
+        {
+            Instantiate(bodyPillarPrefab, new Vector3(pillarSpawnX, 0f, -2f), Quaternion.identity);
+            Instantiate(bodyPillarPrefab, new Vector3(pillarSpawnX * -1, 0f, -2f), Quaternion.identity);
+            pillarSpawnX += 2;
+            yield return new WaitForSeconds(0.5f);
+        }
+        yield return new WaitForSeconds(1.5f);
+
+        // Play this specific attack pattern
+        float cpSpawnXPivot = -3.5f;
+
+        for( int j = 1; j <= 2; j++)
+        {
+            // Left Projectile Wall 
+            for( int i = 0; i < 4; i++) { Instantiate(ceilingProjectilePrefab, new Vector3(cpSpawnXPivot + (i * 1), 6, -2), Quaternion.identity); }
+
+            yield return new WaitForSeconds(1.0f);
+
+            // Right Projectile Wall 
+            for( int i = 0; i < 4; i++) { Instantiate(ceilingProjectilePrefab, new Vector3((cpSpawnXPivot * -1) - (i * 1), 6, -2), Quaternion.identity); }
+
+            yield return new WaitForSeconds(1.0f);
+
+            // Checker Right
+            for( int i = 0; i < 2; i++) { Instantiate(ceilingProjectilePrefab, new Vector3((cpSpawnXPivot * -1) - (i * 1), 6, -2), Quaternion.identity); }
+            for( int i = 0; i < 2; i++) { Instantiate(ceilingProjectilePrefab, new Vector3((cpSpawnXPivot * -1) - (i * 1) - 4, 6, -2), Quaternion.identity); }
+
+            yield return new WaitForSeconds(1.0f);
+
+            // Checker Left 
+            for( int i = 0; i < 2; i++) { Instantiate(ceilingProjectilePrefab, new Vector3(cpSpawnXPivot + (i * 1), 6, -2), Quaternion.identity); }
+            for( int i = 0; i < 2; i++) { Instantiate(ceilingProjectilePrefab, new Vector3(cpSpawnXPivot + (i * 1) + 4, 6, -2), Quaternion.identity); }
+
+            yield return new WaitForSeconds(1.0f);
+        }
+        // Full Drop
+        for( int i = 0; i < 8; i++) { Instantiate(ceilingProjectilePrefab, new Vector3(cpSpawnXPivot + (i * 1), 6, -2), Quaternion.identity); }
     }
 
     public void Stun()

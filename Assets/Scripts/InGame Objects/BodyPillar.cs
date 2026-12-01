@@ -101,7 +101,13 @@ public class BodyPillar : MonoBehaviour
         Rise();
         yield return new WaitForSeconds(0.5f); // Wait for pillar to fully rise
         col.enabled = true;
-        yield return new WaitForSeconds(lifetime); // Pillar active duration
+        if(PlayerPrefs.GetInt("HardModeEnabled") == 1)
+        {
+            yield return new WaitForSeconds(9.0f); // Hard Pillar active duration
+        } else
+        {
+            yield return new WaitForSeconds(lifetime); // Normal Pillar active duration
+        }
         col.enabled = false;
         StartCoroutine(StretchPillar(new Vector2(1.0f, 1.0f), new Vector2(0.1f, 1.0f), 0.5f));
         yield return new WaitForSeconds(0.5f); // Wait for pillar to fully retract
