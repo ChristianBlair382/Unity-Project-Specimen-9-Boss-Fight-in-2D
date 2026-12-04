@@ -197,10 +197,12 @@ MonoBehaviour:
   HP: 3
   movementSpeed: 2
   numOfIFlashes: 20
-  DeathAnimDuration: 0.75
+  AnimDuration: 0.75
+  spawnedIn: 0
   hurtboxcol: {fileID: 8729092766635506784}
   hitboxcol: {fileID: 6806132001042214616}
   player: {fileID: 0}
+  dangerZonePrefab: {fileID: 2787684693338164534, guid: e4bc5c06111b0484b90e79294db72b9e, type: 3}
   slashParticleEffectPrefab: {fileID: 8343557836247065602, guid: 52163e5f6b061864988c43212525e210, type: 3}
 --- !u!1 &5354397285538213277
 GameObject:

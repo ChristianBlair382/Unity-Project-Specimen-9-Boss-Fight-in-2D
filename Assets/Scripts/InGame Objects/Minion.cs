@@ -18,7 +18,8 @@ public class Minion : MonoBehaviour
         movementSpeed,
         numOfIFlashes;
 
-    [SerializeField] private float DeathAnimDuration = 0.75f;
+    [SerializeField] private float AnimDuration = 0.75f;
+    [SerializeField] private bool spawnedIn = false;
     // Unity Components
     private Rigidbody2D rb;
     private SpriteRenderer spriteRend;
@@ -26,24 +27,38 @@ public class Minion : MonoBehaviour
     [SerializeField] private BoxCollider2D hitboxcol;
     [SerializeField] private GameObject 
         player,
+        dangerZonePrefab,
         slashParticleEffectPrefab;
+    private GameObject dangerZoneInstance;
     private Transform playerPos;
     void Start()
     {
+        // Identify Unity Components
         rb = GetComponent<Rigidbody2D>();
         spriteRend = GetComponent<SpriteRenderer>();
         hitboxcol = GetComponent<BoxCollider2D>();
-        //hurtboxcol = GetComponentInChildren<BoxCollider2D>();
+        
+        // Identify current player instance
         player = GameObject.FindGameObjectWithTag("Player");
         playerPos = player.transform;
+
+        // Prepare for and enable spawn animation
+        gameObject.transform.position = new Vector3(transform.position.x, -3.5f, transform.position.z);
+        hitboxcol.enabled = false;
+        hurtboxcol.enabled = false;
+        rb.gravityScale = 0;
+        StartCoroutine(SpawnAnim());
     }
     void Update()
     {
-        if(currentState != wellnessState.Dead)
+        if (spawnedIn)
         {
-            MoveTowardPlayer();
+            if(currentState != wellnessState.Dead)
+            {
+                MoveTowardPlayer();
+            }
+            HitBoxToggle(currentState);
         }
-        HitBoxToggle(currentState);
     }
     // Minion Methods
     private void MoveTowardPlayer()
@@ -99,11 +114,36 @@ public class Minion : MonoBehaviour
         Instantiate(prefab, position, Quaternion.identity);
         yield return null;
     }
+    private IEnumerator LerpToPosition(Vector3 targetPos, float duration)
+    {
+        //Lerp from current position to target position over the specified duration
+        float elapsedTime = 0f;
+        Vector3 startingPos = transform.position;
+        while (elapsedTime < duration)
+        {
+            transform.position = Vector3.Lerp(startingPos, targetPos, elapsedTime / duration);
+            elapsedTime += Time.deltaTime;
+            yield return null;
+        }
+        transform.position = targetPos;
+    }
+    private IEnumerator SpawnAnim()
+    {
+        dangerZoneInstance = Instantiate(dangerZonePrefab, new Vector3(transform.position.x, -1.5f, -2.1f), Quaternion.identity);
+        yield return new WaitForSeconds(AnimDuration);
+        Destroy(dangerZoneInstance);
+        StartCoroutine(LerpToPosition(new Vector3(transform.position.x, -0.95f, transform.position.z), AnimDuration));
+        yield return new WaitForSeconds(AnimDuration + 0.25f);
+        hitboxcol.enabled = true;
+        hurtboxcol.enabled = true;
+        rb.gravityScale = 1;
+        spawnedIn = true;
+    }
     private IEnumerator DeathAnim()
     {
         spriteRend.color = new Color(1.0f, 0.0f, 0.0f, 1.0f);
         rb.velocity = new Vector2(0, -5);
-        yield return new WaitForSeconds(DeathAnimDuration);
+        yield return new WaitForSeconds(AnimDuration);
         Destroy(gameObject);
     }
     public void Dead()

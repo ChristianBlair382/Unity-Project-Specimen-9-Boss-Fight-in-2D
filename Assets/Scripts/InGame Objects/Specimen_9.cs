@@ -135,6 +135,27 @@ public class Specimen_9 : MonoBehaviour
             yield return StartCoroutine(PerformAttack(7));
             if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
+            yield return new WaitForSeconds(3.0f);
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            yield return StartCoroutine(PerformAttack(8));
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            while(GameObject.FindGameObjectsWithTag("Minion").Length > 0)
+            {
+                if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+                
+                if(HP <= maxHP / 2) //If HP is below half, perform hand wave attacks while waiting
+                {
+                    yield return StartCoroutine(PerformAttack(4));
+                    if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+                    
+                    yield return new WaitForSeconds(5.0f);
+                    if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+                }
+                yield return null;
+            }
+
         } else {
             // Perform a random number of ceiling drop attacks
             for(int i = 0; i < Random.Range(1, 4); i++)
@@ -154,7 +175,7 @@ public class Specimen_9 : MonoBehaviour
             if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
             
             // Summon minions
-            yield return StartCoroutine(PerformAttack(3));
+            yield return StartCoroutine(PerformAttack(8));
             if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
             
             yield return new WaitForSeconds(5.0f);
@@ -165,7 +186,7 @@ public class Specimen_9 : MonoBehaviour
             {
                 if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
                 
-                if(HP <= 30) //If HP is below half, perform hand wave attacks while waiting
+                if(HP <= maxHP / 2) //If HP is below half, perform hand wave attacks while waiting
                 {
                     yield return StartCoroutine(PerformAttack(4));
                     if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
@@ -237,6 +258,9 @@ public class Specimen_9 : MonoBehaviour
                 break;
             case 7:
                 yield return StartCoroutine(BodyPillarTrapAttack());
+                break;
+            case 8:
+                yield return StartCoroutine(MinionTrapAttack(5));
                 break;
         }
     }
@@ -407,6 +431,30 @@ public class Specimen_9 : MonoBehaviour
         }
         // Full Drop
         for( int i = 0; i < 8; i++) { Instantiate(ceilingProjectilePrefab, new Vector3(cpSpawnXPivot + (i * 1), 6, -2), Quaternion.identity); }
+    }
+
+    private IEnumerator MinionTrapAttack(int numberOfMinions)
+    {
+        //Create x minions randomly around the player's position
+        float minionSpawnX;
+        for(int i = 0; i < numberOfMinions; i++)
+        {
+            if(player.transform.position.x < leftBound + 5)
+            {
+                //If player is too close to the edge, limit minion spawn position range
+                minionSpawnX = Random.Range(player.transform.position.x, player.transform.position.x + 5);
+            }
+            else if(player.transform.position.x > rightBound - 5)
+            {
+                minionSpawnX = Random.Range(player.transform.position.x - 5, player.transform.position.x);
+            }
+            else
+            {
+                minionSpawnX = Random.Range(player.transform.position.x - 5, player.transform.position.x + 5);
+            }
+            Instantiate(minionPrefab, new Vector3(minionSpawnX, 0f, -1f), Quaternion.identity);
+            yield return new WaitForSeconds(1.0f);
+        }
     }
 
     public void Stun()
