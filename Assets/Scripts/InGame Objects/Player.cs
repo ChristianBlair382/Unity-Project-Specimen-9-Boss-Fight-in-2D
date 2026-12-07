@@ -265,6 +265,7 @@ public class Player : MonoBehaviour
         if(!infStamina)
             STM -= 10f;
             STMRegenDelay = 0.5f;
+        UnlockPosition();
     }
     // Other Methods
     private void UnlockPosition()

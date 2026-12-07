@@ -20,8 +20,10 @@ public class Specimen_9 : MonoBehaviour
 {
     private InteractionState currentState = InteractionState.Waiting;
     private WellnessState currentWellness = WellnessState.Invulnerable;
-    public int HP = 60;
-    public int maxHP = 60;
+    public int 
+        HP = 60, 
+        maxHP = 60,
+        reflectCount = 0;
     private int numOfIFlashes = 10;
     
     [SerializeField] private float 
@@ -64,6 +66,7 @@ public class Specimen_9 : MonoBehaviour
         {
             HP = HP * 3;
             maxHP = maxHP * 3;
+            reflectCount = 3;
         }
     }
 
@@ -120,42 +123,71 @@ public class Specimen_9 : MonoBehaviour
         // IF HARD MODE IS ENABLED, PERFORM A DIFFERENT SET OF ATTACKS
         if(PlayerPrefs.GetInt("HardModeEnabled") == 1)
         {
-            yield return StartCoroutine(PerformAttack(5));
+            // yield return StartCoroutine(PerformAttack(5));
+            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            // yield return new WaitForSeconds(4.0f);
+            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            // yield return StartCoroutine(PerformAttack(6));
+            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            // yield return new WaitForSeconds(3.0f);
+            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            // yield return StartCoroutine(PerformAttack(7));
+            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            // yield return new WaitForSeconds(3.0f);
+            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            // yield return StartCoroutine(PerformAttack(8));
+            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            // while(GameObject.FindGameObjectsWithTag("Minion").Length > 0)
+            // {
+            //     if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+                
+            //     if(HP <= maxHP / 2) //If HP is below half, perform hand wave attacks while waiting
+            //     {
+            //         yield return StartCoroutine(PerformAttack(4));
+            //         if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+                    
+            //         yield return new WaitForSeconds(5.0f);
+            //         if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            //     }
+            //     yield return null;
+            // }
+
+            yield return new WaitForSeconds(2.0f);
             if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
-            yield return new WaitForSeconds(4.0f);
+            // After minions are defeated, enable volley attack windup particle effects for a few seconds before performing the volley attack
+            Instantiate(volleyWindupPrefab, new Vector3(transform.position.x, transform.position.y, transform.position.z - 1.0f), Quaternion.identity);
+            StartCoroutine(PlayVolleyWindupSFX());
+            yield return new WaitForSeconds(5.0f);
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            
+            // Perform volley attack
+            yield return StartCoroutine(PerformAttack(9));
             if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
-            yield return StartCoroutine(PerformAttack(6));
-            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-
-            yield return new WaitForSeconds(3.0f);
-            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-
-            yield return StartCoroutine(PerformAttack(7));
-            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-
-            yield return new WaitForSeconds(3.0f);
-            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-
-            yield return StartCoroutine(PerformAttack(8));
-            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-
-            while(GameObject.FindGameObjectsWithTag("Minion").Length > 0)
+            // Wait until all minions are dead before resuming attack cycle
+            while(GameObject.FindGameObjectsWithTag("VolleyOrb").Length > 0)
             {
                 if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-                
-                if(HP <= maxHP / 2) //If HP is below half, perform hand wave attacks while waiting
-                {
-                    yield return StartCoroutine(PerformAttack(4));
-                    if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-                    
-                    yield return new WaitForSeconds(5.0f);
-                    if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-                }
                 yield return null;
             }
 
+            if(PlayerPrefs.GetInt("HardModeEnabled") == 1)
+            {
+                if(HP <= maxHP / 2)
+                {
+                    reflectCount = 5;
+                } else {
+                    reflectCount = 3;
+                }
+            } 
         } else {
             // Perform a random number of ceiling drop attacks
             for(int i = 0; i < Random.Range(1, 4); i++)
@@ -206,7 +238,6 @@ public class Specimen_9 : MonoBehaviour
             // Perform volley attack
             yield return StartCoroutine(PerformAttack(0));
             if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-            
         }
         // After completing the attack sequence, return to waiting state
         yield return new WaitForSeconds(5.0f);
@@ -261,6 +292,9 @@ public class Specimen_9 : MonoBehaviour
                 break;
             case 8:
                 yield return StartCoroutine(MinionTrapAttack(5));
+                break;
+            case 9:
+                yield return StartCoroutine(DeadManVolleyAttack());
                 break;
         }
     }
@@ -455,6 +489,16 @@ public class Specimen_9 : MonoBehaviour
             Instantiate(minionPrefab, new Vector3(minionSpawnX, 0f, -1f), Quaternion.identity);
             yield return new WaitForSeconds(1.0f);
         }
+    }
+
+    private IEnumerator DeadManVolleyAttack()
+    {
+        //Create a volley orb that move towards the player; this orb must be reflected multiple times.
+        yield return new WaitForSeconds(2f);
+        Instantiate(volleyOrbPrefab, transform.position, Quaternion.identity);
+        SoundManager.Instance.PlaySfx("specimen9_shoot_volley");
+        yield return new WaitForSeconds(0.5f);
+        
     }
 
     public void Stun()

@@ -151,9 +151,12 @@ MonoBehaviour:
   currentState: 0
   movementSpeed: 4
   lifetime: 3
-  knockbackMultiplier: 1.5
+  reflectCount: 0
   player: {fileID: 0}
+  specimen9: {fileID: 0}
   explosionEffectPrefab: {fileID: 5827260824980843928, guid: c1e3bc33229ab1b4cb5f612ad0ec00c8, type: 3}
+  sparkEffectPrefab: {fileID: 8343557836247065602, guid: aabedcbeb5269d743b3e8b169c5a5c86, type: 3}
+  barrierEffectPrefab: {fileID: 8343557836247065602, guid: de3afa10f1fa41a4aaca0451ec33c7d3, type: 3}
 --- !u!58 &1990235302646533522
 CircleCollider2D:
   m_ObjectHideFlags: 0

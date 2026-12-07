@@ -15,19 +15,27 @@ public class VolleyOrb : MonoBehaviour
     public float 
         movementSpeed,
         lifetime,
-        knockbackMultiplier = 1.5f;
+        reflectCount;
     [SerializeField] private GameObject 
         player,
-        explosionEffectPrefab;
-    private Transform playerPosition;
+        specimen9,
+        explosionEffectPrefab,
+        sparkEffectPrefab,
+        barrierEffectPrefab;
+    private Transform 
+        playerPosition,
+        specimen9Position;
     
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         player = GameObject.FindGameObjectWithTag("Player");
         playerPosition = player.transform;
+        specimen9 = GameObject.FindGameObjectWithTag("Specimen9");
+        specimen9Position = specimen9.transform;
         Vector2 direction = (playerPosition.position - transform.position).normalized;
         rb.AddForce(direction * movementSpeed, ForceMode2D.Impulse);
+        reflectCount = 0;
     }
 
     void Update()
@@ -41,13 +49,20 @@ public class VolleyOrb : MonoBehaviour
 
     public void ReflectOrb()
     {
+        reflectCount += 0.5f;
+        Transform target = currentState == orbState.Shot ? specimen9Position : playerPosition;
         if (currentState == orbState.Shot)
         {
             currentState = orbState.Reflected;
-            rb.velocity = Vector2.zero;
-            Vector2 direction = (playerPosition.position - transform.position).normalized;
-            rb.AddForce(-direction * (movementSpeed * knockbackMultiplier), ForceMode2D.Impulse);
+        } else if (currentState == orbState.Reflected)
+        {
+            currentState = orbState.Shot;  
         }
+        Vector2 direction = ((Vector2)target.position - rb.position).normalized;
+        rb.velocity = direction * (movementSpeed + reflectCount);
+        lifetime = 3.0f;
+        Vector3 particleEffectPosition = new Vector3(transform.position.x, transform.position.y, transform.position.z - 1.0f);
+        StartCoroutine(SpawnParticleEffect(sparkEffectPrefab, particleEffectPosition));
         SoundManager.Instance.PlaySfx("volley_orb_deflect");
     }
     private IEnumerator SpawnParticleEffect(GameObject prefab, Vector3 position)
@@ -69,19 +84,23 @@ public class VolleyOrb : MonoBehaviour
         if (other.tag == "Player")
         {
             other.GetComponent<Player>().DamagePlayer(10);
-            //Debug.Log("Player hit by Volley Orb.");
         } else if (other.tag == "Specimen9" && currentState == orbState.Reflected)
         {
-            Vector3 particleEffectPosition = new Vector3(other.transform.position.x, other.transform.position.y, other.transform.position.z - 1.0f);
-            StartCoroutine(SpawnParticleEffectOnObject(explosionEffectPrefab, particleEffectPosition));
-            SoundManager.Instance.PlaySfx("explosion");
-            if (!other.GetComponent<Specimen_9>().isStunned)
+            if (!other.GetComponent<Specimen_9>().isStunned && other.GetComponent<Specimen_9>().reflectCount <= 0)
             {
+                Vector3 particleEffectPosition = new Vector3(other.transform.position.x, other.transform.position.y, other.transform.position.z - 1.0f);
+                StartCoroutine(SpawnParticleEffectOnObject(explosionEffectPrefab, particleEffectPosition));
+                SoundManager.Instance.PlaySfx("explosion");
                 other.GetComponent<Specimen_9>().DamageEnemy(2);
                 other.GetComponent<Specimen_9>().Stun();
+                Destroy(gameObject);
+            } else
+            {
+                ReflectOrb();
+                Vector3 particleEffectPosition = new Vector3(other.transform.position.x, other.transform.position.y, other.transform.position.z - 1.0f);
+                StartCoroutine(SpawnParticleEffectOnObject(barrierEffectPrefab, particleEffectPosition));
+                other.GetComponent<Specimen_9>().reflectCount -= 1;
             }
-            //Debug.Log("Specimen_9 hit by reflected Volley Orb and stunned.");
-            Destroy(gameObject);
         }
     }
 }
