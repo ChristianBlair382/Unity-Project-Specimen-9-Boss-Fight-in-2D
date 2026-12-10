@@ -111,20 +111,20 @@ public class Game : MonoBehaviour
 
     void Update()
     {
-        
-        if(Input.GetKeyDown(KeyCode.LeftShift))
-        {
-            if(debug == debugMode.OFF) 
-            { 
-                debug = debugMode.ON;
-                Debug.Log("Debug Mode ON");
-            }
-            else if (debug == debugMode.ON)
-            { 
-                debug = debugMode.OFF; 
-                Debug.Log("Debug Mode OFF");
-            }
-        }
+        // DO NOT UNCOMMENT; RESERVED FOR TESTING PURPOSES
+        // if(Input.GetKeyDown(KeyCode.LeftShift))
+        // {
+        //     if(debug == debugMode.OFF) 
+        //     { 
+        //         debug = debugMode.ON;
+        //         Debug.Log("Debug Mode ON");
+        //     }
+        //     else if (debug == debugMode.ON)
+        //     { 
+        //         debug = debugMode.OFF; 
+        //         Debug.Log("Debug Mode OFF");
+        //     }
+        // }
         
         if(debug == debugMode.ON)
         {
@@ -296,6 +296,7 @@ public class Game : MonoBehaviour
         PauseCanvas.enabled = false;
         VictoryText.enabled = false;
         GameOverButtons.enabled = false;
+        PlayerPrefs.SetInt("HardModeEnabled", 0);
         SC.LoadFirstScene();
         SoundManager.Instance.StopMusic();
         SoundManager.Instance.PlaySfx("blip_2");
@@ -392,6 +393,10 @@ public class Game : MonoBehaviour
         //Show Victory Screen Assest
         yield return new WaitForSeconds(3.0f);
         VictoryText.enabled = true;
+        if(PlayerPrefs.GetInt("HardModeEnabled") == 1)
+        {
+            VictoryText.SetText("YOU ROCK!");
+        }
         SoundManager.Instance.PlaySfx("blip_1");
         yield return new WaitForSeconds(1.0f);
         TimeLabel.enabled = true;

@@ -44,7 +44,12 @@ public class Player : MonoBehaviour
         numOfFlashes = 20;
     public Vector2 ATK_Size;
     private bool 
-        posLock = false;
+        posLock = false,
+        attackInProgress = false,
+        attackAnimationStarted = false,
+        axeAttackExecuted = false,
+        attackStartedFromBuffer = false,
+        attackBuffered = false;
     public bool 
         movementLocked = false,
         canInteract = true,
@@ -57,6 +62,8 @@ public class Player : MonoBehaviour
     private Rigidbody2D rb;
     private SpriteRenderer spriteRend;
     private Animator anim;
+    private static readonly int AxeAttackStateHash = Animator.StringToHash("Player_Attack");
+    private static readonly int AxeAttackFullPathHash = Animator.StringToHash("Base Layer.Player_Attack");
     //[SerializeField] private Collider2D[] colliders;
     private BoxCollider2D physicalCollider;
     //private BoxCollider2D interactionCollider;
@@ -87,6 +94,8 @@ public class Player : MonoBehaviour
     {
         if(wellnessState == PlayerWellnessState.Dead) { return; }
 
+        UpdateAttackLock();
+
         if(!movementLocked)
         {
             // Handle Movement
@@ -109,6 +118,11 @@ public class Player : MonoBehaviour
     // Update Methods
     private void MoveHorizontal()
     {
+        if(attackInProgress)
+        {
+            return;
+        }
+
         float horizontalInput = Input.GetAxis("Horizontal");
         if(horizontalInput != 0 && !posLock)
         {
@@ -144,12 +158,20 @@ public class Player : MonoBehaviour
     }
     private void AttackCheck()
     {
+        if(attackInProgress)
+        {
+            if(Input.GetButtonDown("Fire1") ||
+                (!attackStartedFromBuffer && attackAnimationStarted && Input.GetButton("Fire1")))
+            {
+                attackBuffered = true;
+            }
+            return;
+        }
+
         if(STM >= 25f){
             if(Input.GetButtonDown("Fire1") && interactionState != PlayerInteractionState.Jumping && physicalState == PlayerPhysicalState.Grounded)
             {
-                rb.velocity = new Vector2(0, 0);
-                posLock = true;
-                interactionState = PlayerInteractionState.Attacking;
+                StartAxeAttack(false);
             }
             if(Input.GetButtonUp("Fire1"))
             {
@@ -163,6 +185,67 @@ public class Player : MonoBehaviour
             }
         }
     }
+
+    private void StartAxeAttack(bool playAnimationImmediately, bool startedFromBuffer = false)
+    {
+        rb.velocity = new Vector2(0, 0);
+        posLock = true;
+        attackInProgress = true;
+        attackAnimationStarted = false;
+        axeAttackExecuted = false;
+        attackStartedFromBuffer = startedFromBuffer;
+        attackBuffered = false;
+        interactionState = PlayerInteractionState.Attacking;
+
+        if(playAnimationImmediately)
+        {
+            anim.Play(AxeAttackFullPathHash, 0, 0f);
+        }
+    }
+
+    private void UpdateAttackLock()
+    {
+        if(!attackInProgress)
+        {
+            return;
+        }
+
+        AnimatorStateInfo currentState = anim.GetCurrentAnimatorStateInfo(0);
+        bool attackStateActive = currentState.shortNameHash == AxeAttackStateHash;
+        if(anim.IsInTransition(0))
+        {
+            AnimatorStateInfo nextState = anim.GetNextAnimatorStateInfo(0);
+            attackStateActive |= nextState.shortNameHash == AxeAttackStateHash;
+        }
+
+        if(attackStateActive)
+        {
+            attackAnimationStarted = true;
+        }
+        else if(attackAnimationStarted)
+        {
+            bool startBufferedAttack = attackBuffered;
+            attackInProgress = false;
+            attackAnimationStarted = false;
+            axeAttackExecuted = false;
+            attackStartedFromBuffer = false;
+            attackBuffered = false;
+            posLock = false;
+
+            if(STM >= 25f && interactionState != PlayerInteractionState.Jumping && physicalState == PlayerPhysicalState.Grounded && !movementLocked)
+            {
+                if(startBufferedAttack)
+                {
+                    StartAxeAttack(true, true);
+                }
+                else if(Input.GetButton("Fire1"))
+                {
+                    StartAxeAttack(false);
+                }
+            }
+        }
+    }
+
     private void AnimatorUpdater()
     {
         // Update Animator Parameters based on physicalState and interactionState
@@ -176,23 +259,27 @@ public class Player : MonoBehaviour
     private void RegenerateStats()
     {
         // Health Regeneration
-        if(HP < 100f)
+        if(PlayerPrefs.GetInt("HardModeEnabled") != 1) // Don't regen health if hard mode is enabled.
         {
-            HPRegenDelay -= Time.deltaTime;
-            if(HPRegenDelay <= 0.0f)
+            if(HP < 100f)
             {
-                HPRegenTimer += Time.deltaTime;
-                if(HPRegenTimer >= 0.5f)
+                HPRegenDelay -= Time.deltaTime;
+                if(HPRegenDelay <= 0.0f)
                 {
-                    HP += HPRegenRate;
-                    if(HP > 100f)
+                    HPRegenTimer += Time.deltaTime;
+                    if(HPRegenTimer >= 0.5f)
                     {
-                        HP = 100f;
+                        HP += HPRegenRate;
+                        if(HP > 100f)
+                        {
+                            HP = 100f;
+                        }
+                        HPRegenTimer = 0.0f;
                     }
-                    HPRegenTimer = 0.0f;
                 }
             }
         }
+        
 
         // Stamina Regeneration
         if(STM < 100f)
@@ -239,6 +326,14 @@ public class Player : MonoBehaviour
     // Action Methods
     private void AxeAttack()
     {
+        if(!attackInProgress || axeAttackExecuted)
+        {
+            return;
+        }
+
+        attackAnimationStarted = true;
+        axeAttackExecuted = true;
+
         Collider2D[] enemy = Physics2D.OverlapBoxAll(ATKHitBoxInstance.transform.position, ATK_Size, enemies);
 
         foreach(Collider2D enemyGameObject in enemy)
@@ -265,12 +360,16 @@ public class Player : MonoBehaviour
         if(!infStamina)
             STM -= 10f;
             STMRegenDelay = 0.5f;
-        UnlockPosition();
     }
     // Other Methods
-    private void UnlockPosition()
+    private void FinishAxeAttackAnimation()
     {
-        posLock = false;
+        if(!attackInProgress)
+        {
+            return;
+        }
+
+        interactionState = PlayerInteractionState.Idle;
     }
 
     public void PlayAxeATKSound()
@@ -342,7 +441,13 @@ public class Player : MonoBehaviour
             HP -= DMG;
             hits_taken++;
             HPRegenDelay = 10.0f;
+            attackInProgress = false;
+            attackAnimationStarted = false;
+            axeAttackExecuted = false;
+            attackStartedFromBuffer = false;
+            attackBuffered = false;
             posLock = false;
+            interactionState = PlayerInteractionState.Idle;
             //Debug Message
             //Debug.Log("Player took " + DMG + " damage.");
             if(HP <= 0) 

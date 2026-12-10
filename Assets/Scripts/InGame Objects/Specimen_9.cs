@@ -74,7 +74,7 @@ public class Specimen_9 : MonoBehaviour
     {
         if(gameInstance.state != gameState.OVER)
         {
-            if (currentState == InteractionState.Stunned && currentWellness == WellnessState.Vulnerable)
+            if (currentState == InteractionState.Stunned)
             {
                 stunTimer -= Time.deltaTime;
                 animator.SetFloat("stun_timer", stunTimer);
@@ -123,41 +123,44 @@ public class Specimen_9 : MonoBehaviour
         // IF HARD MODE IS ENABLED, PERFORM A DIFFERENT SET OF ATTACKS
         if(PlayerPrefs.GetInt("HardModeEnabled") == 1)
         {
-            // yield return StartCoroutine(PerformAttack(5));
-            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            yield return StartCoroutine(PerformAttack(5));
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
-            // yield return new WaitForSeconds(4.0f);
-            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            yield return new WaitForSeconds(4.0f);
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
-            // yield return StartCoroutine(PerformAttack(6));
-            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            yield return StartCoroutine(PerformAttack(6));
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
-            // yield return new WaitForSeconds(3.0f);
-            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            yield return new WaitForSeconds(3.0f);
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
-            // yield return StartCoroutine(PerformAttack(7));
-            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            yield return StartCoroutine(PerformAttack(7));
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
-            // yield return new WaitForSeconds(3.0f);
-            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            yield return new WaitForSeconds(3.0f);
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
-            // yield return StartCoroutine(PerformAttack(8));
-            // if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            yield return StartCoroutine(PerformAttack(8));
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
 
-            // while(GameObject.FindGameObjectsWithTag("Minion").Length > 0)
-            // {
-            //     if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+            yield return new WaitForSeconds(2.0f);
+            if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+
+            while(GameObject.FindGameObjectsWithTag("Minion").Length > 0)
+            {
+                if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
                 
-            //     if(HP <= maxHP / 2) //If HP is below half, perform hand wave attacks while waiting
-            //     {
-            //         yield return StartCoroutine(PerformAttack(4));
-            //         if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+                if(HP <= maxHP / 2) //If HP is below half, perform hand wave attacks while waiting
+                {
+                    yield return StartCoroutine(PerformAttack(4));
+                    if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
                     
-            //         yield return new WaitForSeconds(5.0f);
-            //         if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
-            //     }
-            //     yield return null;
-            // }
+                    yield return new WaitForSeconds(4.0f);
+                    if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
+                }
+                yield return null;
+            }
 
             yield return new WaitForSeconds(2.0f);
             if (currentState == InteractionState.Stunned || gameInstance.state == gameState.OVER ) yield break;
@@ -597,10 +600,10 @@ public class Specimen_9 : MonoBehaviour
         for(int i = 0; i < numOfIFlashes; i++)
         {
             spriteRend.color = new Color(1.0f, 0.0f, 0.0f, 0.25f);
-            yield return new WaitForSeconds( 1 / numOfIFlashes );
+            yield return new WaitForSeconds( 1f / numOfIFlashes );
             // Invert Sprite color to create a flashing effect
             spriteRend.color = Color.white;
-            yield return new WaitForSeconds( 1 / numOfIFlashes );
+            yield return new WaitForSeconds( 1f / numOfIFlashes );
         }
         Physics2D.IgnoreLayerCollision(6, 7, false);
         currentWellness = WellnessState.Vulnerable;
